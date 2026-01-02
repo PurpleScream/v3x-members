@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V3X Members 77/100</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-bar {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-bar input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tbody tr {
+            transition: all 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .rank {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+        
+        .rank.top3 {
+            color: #ffd700;
+            font-size: 18px;
+        }
+        
+        .name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .role-r5 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #744210;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+        }
+        
+        .role-r4 {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
+        
+        .role-r3 {
+            background: linear-gradient(135deg, #4299e1, #63b3ed);
+            color: white;
+            box-shadow: 0 2px 8px rgba(66, 153, 225, 0.4);
+        }
+        
+        .role-r2 {
+            background: linear-gradient(135deg, #a0aec0, #cbd5e0);
+            color: #2d3748;
+            box-shadow: 0 2px 8px rgba(160, 174, 192, 0.3);
+        }
+
+        .role-r1 {
+            background: linear-gradient(135deg, #fc8181, #feb2b2);
+            color: white;
+            box-shadow: 0 2px 8px rgba(252, 129, 129, 0.3);
+        }
+        
+        .role-member {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .langue-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .langue-fr {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .langue-en {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .langue-pt {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .langue-other {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .activite {
+            font-weight: 600;
+        }
+
+        .activite-tres-haute {
+            color: #48bb78;
+        }
+
+        .activite-haute {
+            color: #4299e1;
+        }
+
+        .activite-moyenne {
+            color: #ed8936;
+        }
+
+        .activite-faible {
+            color: #f56565;
+        }
+
+        .activite-afk {
+            color: #a0aec0;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .specialite {
+            font-style: italic;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .header .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                width: 100%;
+            }
+
+            .filter-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 V3X Alliance Members</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span>👥 Membres:</span>
+                    <strong id="totalMembers">73/100</strong>
+                </div>
+                <div class="stat-item">
+                    <span>⚡ Officiers R4+:</span>
+                    <strong id="totalOfficers">4</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="🔍 Rechercher un membre par nom...">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Tous</button>
+                <button class="filter-btn" data-filter="r5">R5</button>
+                <button class="filter-btn" data-filter="r4">R4</button>
+                <button class="filter-btn" data-filter="r3">R3</button>
+                <button class="filter-btn" data-filter="r2">R2</button>
+                <button class="filter-btn" data-filter="r1">R1/AFK</button>
+                <button class="filter-btn" data-filter="francophone">Francophones</button>
+                <button class="filter-btn" data-filter="anglophone">Anglophones</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="membersTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Rang</th>
+                        <th onclick="sortTable(1)">Pseudo</th>
+                        <th onclick="sortTable(2)">Rôle</th>
+                        <th onclick="sortTable(3)">Niveau</th>
+                        <th onclick="sortTable(4)">Langue</th>
+                        <th onclick="sortTable(5)">Spécialité</th>
+                        <th onclick="sortTable(6)">Activité</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const members = [
+            { rank: 1, name: "DDAVID", role: "R5", level: 35, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 2, name: "Purple Scream", role: "R4", level: 35, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 3, name: "CWick1347", role: "R4", level: 35, langue: "Anglophone", specialite: "Chef de guerre", activite: "Très haute" },
+            { rank: 4, name: "Cpt Alpi", role: "R4", level: 32, langue: "Francophone", specialite: "Recruteur", activite: "Haute" },
+            { rank: 5, name: "Leiaa", role: "R4", level: 32, langue: "Francophone", specialite: "Majordome", activite: "Très haute" },
+            { rank: 6, name: "W4rrior the pingou", role: "R4", level: 33, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 7, name: "Payload", role: "R4", level: 35, langue: "Anglophone", specialite: "", activite: "Très haute" },
+            { rank: 8, name: "BillG56", role: "R4", level: 35, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 9, name: "Kael84", role: "R3", level: 30, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 10, name: "Le corse", role: "R3", level: 30, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 11, name: "Leptitbreton", role: "R3", level: 35, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 12, name: "John Henry", role: "R3", level: 35, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 13, name: "Afee", role: "R3", level: 35, langue: "Anglophone", specialite: "", activite: "Très haute" },
+            { rank: 14, name: "SealTeamTX", role: "R3", level: 30, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 15, name: "Khanin2", role: "R3", level: 30, langue: "Anglophone", specialite: "", activite: "Faible" },
+            { rank: 16, name: "Ayevii", role: "R3", level: 32, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 17, name: "Rudi The Kid", role: "R3", level: 33, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 18, name: "Darkslam", role: "R3", level: 34, langue: "Francophone", specialite: "", activite: "Haute" },
+            { rank: 19, name: "Droz and the pit", role: "R3", level: 35, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 20, name: "Roaminggem81286", role: "R3", level: 35, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 21, name: "Xxfloflo79xX", role: "R3", level: 30, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 22, name: "Fleeger", role: "R3", level: 33, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 23, name: "XRAY49ER", role: "R3", level: 35, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 24, name: "QuietMan18", role: "R3", level: 32, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 25, name: "Jf067", role: "R3", level: 35, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 26, name: "Lefty ruggiero", role: "R3", level: 34, langue: "Francophone", specialite: "", activite: "Très haute" },
+            { rank: 27, name: "Schapo", role: "R3", level: 32, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 28, name: "Pinho1986", role: "R3", level: 35, langue: "Portugais", specialite: "", activite: "Moyen" },
+            { rank: 29, name: "DinoZ", role: "R3", level: 31, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 30, name: "Daoame", role: "R3", level: 30, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 31, name: "OK ice", role: "R3", level: 29, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 32, name: "Vincepeintre", role: "R3", level: 31, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 33, name: "xX DRAGON Xx", role: "R3", level: 30, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 34, name: "Ankoalabe", role: "R3", level: 35, langue: "Francophone", specialite: "", activite: "Haute" },
+            { rank: 35, name: "PoohBalls", role: "R3", level: 30, langue: "Francophone", specialite: "", activite: "Haute" },
+            { rank: 36, name: "Bmr24", role: "R3", level: 34, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 37, name: "CommanderXforce", role: "R3", level: 25, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 38, name: "Mioruem", role: "R3", level: 31, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 39, name: "jver1207", role: "R3", level: 35, langue: "Anglophone", specialite: "", activite: "Moyen" },
+            { rank: 40, name: "Goonica", role: "R3", level: 32, langue: "Anglophone", specialite: "", activite: "Faible" },
+            { rank: 41, name: "Kyser 17", role: "R3", level: 32, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 42, name: "Shentori", role: "R3", level: 31, langue: "Anglophone", specialite: "", activite: "Faible" },
+            { rank: 43, name: "dzboon", role: "R2", level: 33, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 44, name: "Zanyy", role: "R2", level: 34, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 45, name: "bodyrider33", role: "R2", level: 33, langue: "Francophone", specialite: "", activite: "Haute" },
+            { rank: 46, name: "Glorioso SLB", role: "R2", level: 32, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 47, name: "akfak", role: "R2", level: 28, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 48, name: "Nidaruem", role: "R2", level: 31, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 49, name: "Boksa", role: "R2", level: 33, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 50, name: "Daryl Dixon ElPatron", role: "R2", level: 30, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 51, name: "ThomyT8208", role: "R2", level: 31, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 52, name: "crazzzz", role: "R2", level: 35, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 53, name: "Wendy llego", role: "R2", level: 25, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 54, name: "Ole B", role: "R2", level: 28, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 55, name: "mickawazaguich", role: "R2", level: 30, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 56, name: "Commander026b0c350", role: "R2", level: 30, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 57, name: "phane41", role: "R2", level: 33, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 58, name: "PeliGroo", role: "R2", level: 31, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 59, name: "Kibasafam", role: "R2", level: 35, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 60, name: "chnebureschti", role: "R2", level: 30, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 61, name: "BreizhBurne", role: "R2", level: 31, langue: "Francophone", specialite: "", activite: "Moyen" },
+            { rank: 62, name: "Pomolos", role: "R2", level: 27, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 63, name: "LiZee", role: "R2", level: 34, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 64, name: "khulee", role: "R2", level: 30, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 65, name: "Crooked Nose", role: "R2", level: 31, langue: "Anglophone", specialite: "", activite: "Haute" },
+            { rank: 66, name: "rubenzi", role: "R2", level: 30, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 67, name: "Maax57", role: "R2", level: 33, langue: "Francophone", specialite: "", activite: "Haute" },
+            { rank: 68, name: "NNosferatuU", role: "R2", level: 33, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 69, name: "SJD2MARS", role: "R2", level: 31, langue: "Francophone", specialite: "", activite: "Faible" },
+            { rank: 70, name: "moktus", role: "R2", level: 25, langue: "En cours", specialite: "", activite: "Faible" },
+            { rank: 71, name: "Souldevil72", role: "R1", level: 30, langue: "Francophone", specialite: "", activite: "AFK" },
+            { rank: 72, name: "Ryuk xx", role: "R1", level: 30, langue: "Anglophone", specialite: "", activite: "AFK" },
+            { rank: 73, name: "MaldoranZeether", role: "R1", level: 34, langue: "Francophone", specialite: "", activite: "AFK" }
+        ];
+
+        let currentMembers = [...members];
+        let currentFilter = 'all';
+
+        function getRoleBadge(role) {
+            if (role === 'R5') return '<span class="role-badge role-r5">👑 R5</span>';
+            if (role === 'R4') return '<span class="role-badge role-r4">⭐ R4</span>';
+            if (role === 'R3') return '<span class="role-badge role-r3">🔷 R3</span>';
+            if (role === 'R2') return '<span class="role-badge role-r2">⚪ R2</span>';
+            if (role === 'R1') return '<span class="role-badge role-r1">🔴 R1</span>';
+            return '<span class="role-badge role-member">Membre</span>';
+        }
+
+        function getLangueBadge(langue) {
+            let className, flag;
+            if (langue === 'Francophone') {
+                className = 'langue-fr';
+                flag = '🇫🇷';
+            } else if (langue === 'Portugais') {
+                className = 'langue-pt';
+                flag = '🇵🇹';
+            } else if (langue === 'En cours') {
+                className = 'langue-other';
+                flag = '❓';
+            } else {
+                className = 'langue-en';
+                flag = '🇬🇧';
+            }
+            return `<span class="langue-badge ${className}">${flag} ${langue}</span>`;
+        }
+
+        function getActiviteClass(activite) {
+            const normalized = activite.toLowerCase().replace(/\s+/g, '-');
+            return `activite-${normalized}`;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = data.map(member => `
+                <tr>
+                    <td><span class="rank ${member.rank <= 3 ? 'top3' : ''}">#${member.rank}</span></td>
+                    <td><span class="name">${member.name}</span></td>
+                    <td>${getRoleBadge(member.role)}</td>
+                    <td><span class="level-badge">Lvl ${member.level}</span></td>
+                    <td>${getLangueBadge(member.langue)}</td>
+                    <td><span class="specialite">${member.specialite || '-'}</span></td>
+                    <td><span class="activite ${getActiviteClass(member.activite)}">${member.activite}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Recherche
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = members.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(search);
+                const matchesFilter = applyFilter(m, currentFilter);
+                return matchesSearch && matchesFilter;
+            });
+            renderTable(filtered);
+        });
+
+        // Filtres
+        function applyFilter(member, filter) {
+            switch(filter) {
+                case 'r5': return member.role === 'R5';
+                case 'r4': return member.role === 'R4';
+                case 'r3': return member.role === 'R3';
+                case 'r2': return member.role === 'R2';
+                case 'r1': return member.role === 'R1';
+                case 'francophone': return member.langue === 'Francophone';
+                case 'anglophone': return member.langue === 'Anglophone';
+                default: return true;
+            }
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                currentFilter = btn.dataset.filter;
+                const filtered = members.filter(m => applyFilter(m, currentFilter));
+                renderTable(filtered);
+            });
+        });
+
+        // Tri
+        let sortDirection = {};
+        function sortTable(columnIndex) {
+            sortDirection[columnIndex] = !sortDirection[columnIndex];
+            const sortedMembers = [...currentMembers].sort((a, b) => {
+                let valA, valB;
+                switch(columnIndex) {
+                    case 0: valA = a.rank; valB = b.rank; break;
+                    case 1: valA = a.name.toLowerCase(); valB = b.name.toLowerCase(); break;
+                    case 2: valA = a.role; valB = b.role; break;
+                    case 3: valA = a.level; valB = b.level; break;
+                    case 4: valA = a.langue; valB = b.langue; break;
+                    case 5: valA = a.specialite; valB = b.specialite; break;
+                    case 6: valA = a.activite; valB = b.activite; break;
+                }
+                
+                if (valA < valB) return sortDirection[columnIndex] ? -1 : 1;
+                if (valA > valB) return sortDirection[columnIndex] ? 1 : -1;
+                return 0;
+            });
+            renderTable(sortedMembers);
+        }
+
+        // Mise à jour des stats
+        document.getElementById('totalMembers').textContent = `${members.length}/100`;
+        document.getElementById('totalOfficers').textContent = members.filter(m => m.role === 'R4' || m.role === 'R5').length;
+
+        // Initialisation
+        renderTable(members);
+    </script>
+</body>
+</html>
